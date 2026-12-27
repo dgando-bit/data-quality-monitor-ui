@@ -12,7 +12,16 @@ import {
   Legend,
 } from 'chart.js'
 import { Line } from 'vue-chartjs'
-import type { QualityReport } from '../types/quality'
+
+interface ScoreReport {
+  quality_score: number
+  created_at: string
+  dataset_filename?: string
+}
+
+const props = defineProps<{
+  reports: ScoreReport[]
+}>()
 
 ChartJS.register(
     CategoryScale,
@@ -24,12 +33,6 @@ ChartJS.register(
     Legend,
 )
 
-// reçoit les rapports qualité de la vue parent
-const props = defineProps<{
-  reports: QualityReport[]
-}>()
-
-// Les rapports sont classés du plus ancien au plus récent
 const sortedReports = computed(() =>
     [...props.reports].sort(
         (a, b) =>
@@ -50,16 +53,13 @@ const chartData = computed(() => ({
   datasets: [
     {
       label: 'Quality Score',
-      data: sortedReports.value.map(
-          report => report.quality_score,
-      ),
+      data: sortedReports.value.map(report => report.quality_score),
       tension: 0.3,
       fill: false,
     },
   ],
 }))
 
-// fixe l'échelle verticale entre 0 et 100.
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
@@ -67,38 +67,28 @@ const chartOptions = {
     y: {
       min: 0,
       max: 100,
-      title: {
-        display: true,
-        text: 'Score (%)',
-      },
+      title: { display: true, text: 'Score (%)' },
     },
   },
   plugins: {
-    legend: {
-      display: true,
-    },
-    tooltip: {
-      enabled: true,
-    },
+    legend: { display: true },
+    tooltip: { enabled: true },
   },
 }
 </script>
 
 <template>
-  <div class="bg-white rounded-xl shadow p-6">
-    <h2 class="text-lg font-semibold mb-5">
+  <div class="rounded-xl bg-white p-6 shadow">
+    <h2 class="mb-5 text-lg font-semibold text-slate-800">
       Évolution du Quality Score
     </h2>
 
-    <div v-if="reports.length === 0" class="text-sm text-slate-500">
+    <p v-if="reports.length === 0" class="text-sm text-slate-500">
       Pas encore assez de données pour afficher le graphique.
-    </div>
+    </p>
 
     <div v-else class="h-72">
-      <Line
-          :data="chartData"
-          :options="chartOptions"
-      />
+      <Line :data="chartData" :options="chartOptions" />
     </div>
   </div>
 </template>
