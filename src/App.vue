@@ -6,6 +6,6 @@
       <RouterLink to="/quality-reports">Quality Reports</RouterLink>
     </nav>
 
-    <RouterView />
+    <RouterView/>
   </main>
 </template>
