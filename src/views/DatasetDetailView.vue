@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 
 import { getDatasetProfile } from '../services/profiling'
 import type { DatasetProfileResponse } from '../types/profiling'
+import { exportQualityReport } from '../services/exports'
 
 import {
   runQualityCheck,
@@ -93,6 +94,21 @@ async function handleQualityCheck() {
 // Affiché le rapport sélectionné dans l'historique
 function selectQualityReport(report: QualityReport) {
   qualityReport.value = report
+}
+
+const exporting = ref(false)
+
+// Gérer le téléchargement
+async function handleExport(reportId: string) {
+  exporting.value = true
+
+  try {
+    await exportQualityReport(reportId)
+  } catch (error) {
+    console.error('Export failed:', error)
+  } finally {
+    exporting.value = false
+  }
 }
 
 onMounted(loadProfile)
@@ -195,6 +211,14 @@ onMounted(loadProfile)
 
       <!-- Résultats qualité -->
       <div v-if="qualityReport" class="space-y-6">
+        <button
+            type="button"
+            :disabled="exporting"
+            @click="handleExport(qualityReport.id)"
+            class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+        >
+          {{ exporting ? 'Export en cours...' : 'Export JSON' }}
+        </button>
 
         <!-- Score global -->
         <article class="bg-white rounded-xl shadow p-6">
